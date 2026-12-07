@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1228" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>幻想アーカイブ展示室（土台）</title>
+  <style>
+    :root {
+      --bg-main: #080d1e;
+      --panel-bg: rgba(12, 22, 52, 0.78);
+      --panel-border: rgba(145, 196, 255, 0.45);
+      --gold: #f5d37e;
+      --gold-dim: rgba(245, 211, 126, 0.45);
+      --text-main: #eef5ff;
+      --text-sub: #a9c2e8;
+      --accent-purple: #9b5cff;
+      --accent-cyan: #49d5ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100dvw;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+    }
+
+    /* 画面潰れ防止：フルスクリーン固定コンテナ */
+    .app-viewport {
+      position: relative;
+      width: 100dvw;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(6px, 1.2vh, 14px) clamp(10px, 1.8vw, 24px);
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      background-image:
+        radial-gradient(circle at 50% 25%, rgba(73, 213, 255, 0.22), transparent 55%),
+        radial-gradient(circle at 20% 75%, rgba(155, 92, 255, 0.24), transparent 50%),
+        linear-gradient(180deg, #0b1638 0%, #112254 45%, #091026 100%);
+    }
+
+    .app-viewport.shelf-alt {
+      background-image:
+        radial-gradient(circle at 50% 30%, rgba(245, 211, 126, 0.22), transparent 55%),
+        radial-gradient(circle at 80% 70%, rgba(73, 213, 255, 0.2), transparent 50%),
+        linear-gradient(180deg, #1a1236 0%, #2a194d 50%, #0d0a1f 100%);
+    }
+
+    /* 上部エリア */
+    .top-area {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(4px, 0.8vh, 8px);
+      flex-shrink: 0;
+    }
+
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+
+    .status-group, .system-group, .sub-group {
+      display: flex;
+      align-items: center;
+      gap: clamp(4px, 0.7vw, 10px);
+      min-width: 0;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: clamp(28px, 4.2vh, 38px);
+      padding: 0 clamp(8px, 1.1vw, 14px);
+      border-radius: 999px;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 3px 10px rgba(0,0,0,0.35);
+      font-size: clamp(11px, 1.45vh, 14px);
+      font-weight: 700;
+      white-space: nowrap;
+      color: var(--text-main);
+    }
+
+    button.pill, button.nav-btn, button.action-btn {
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.12s ease, border-color 0.12s ease;
+    }
+
+    button.pill:active, button.nav-btn:active, button.action-btn:active {
+      transform: scale(0.96);
+      filter: brightness(1.15);
+    }
+
+    .pill-gold {
+      border-color: var(--gold-dim);
+      color: var(--gold);
+    }
+
+    .plus-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ffe399, #d99b26);
+      color: #1a1204;
+      font-weight: 900;
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    .title-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: clamp(26px, 3.8vh, 34px);
+      padding: 0 12px;
+      border-radius: 8px;
+      background: rgba(9, 17, 42, 0.72);
+      border: 1px solid rgba(155, 198, 255, 0.35);
+      font-size: clamp(11px, 1.4vh, 13px);
+      white-space: nowrap;
+    }
+
+    .badge-alert {
+      background: #ff3b5c;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 999px;
+    }
+
+    /* 中央メインエリア：5枠の展示棚 */
+    .stage-area {
+      position: relative;
+      z-index: 5;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(4px, 1vh, 12px) 0;
+    }
+
+    .showcase-grid {
+      width: 100%;
+      max-width: 1180px;
+      height: 100%;
+      max-height: 460px;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: clamp(8px, 1.4vw, 20px);
+      align-items: center;
+    }
+
+    .pedestal-card {
+      position: relative;
+      height: 100%;
+      max-height: 420px;
+      border-radius: 18px 18px 10px 10px;
+      background: linear-gradient(180deg, rgba(24, 43, 96, 0.58) 0%, rgba(10, 18, 44, 0.85) 100%);
+      border: 1.5px solid rgba(156, 206, 255, 0.45);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), inset 0 0 24px rgba(73, 213, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .pedestal-card.oshi {
+      border-color: rgba(213, 140, 255, 0.85);
+      background: linear-gradient(180deg, rgba(72, 32, 128, 0.62) 0%, rgba(18, 12, 42, 0.88) 100%);
+      box-shadow: 0 10px 30px rgba(120, 45, 220, 0.35), inset 0 0 26px rgba(213, 140, 255, 0.2);
+    }
+
+    .pedestal-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--gold);
+    }
+
+    .pedestal-card img.card-art {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.92;
+    }
+
+    .card-overlay-label {
+      position: relative;
+      z-index: 2;
+      margin-top: auto;
+      width: 100%;
+      padding: 6px 8px;
+      background: linear-gradient(180deg, transparent, rgba(5, 9, 24, 0.92));
+      text-align: center;
+      font-size: clamp(11px, 1.4vh, 13px);
+      font-weight: 700;
+    }
+
+    .empty-slot {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-sub);
+      font-size: clamp(11px, 1.4vh, 13px);
+      font-weight: 700;
+    }
+
+    .plus-big {
+      font-size: clamp(26px, 4.2vh, 42px);
+      font-weight: 300;
+      color: #d8ebff;
+      line-height: 1;
+    }
+
+    /* 下部ナビゲーション（7タブ） */
+    .bottom-nav {
+      position: relative;
+      z-index: 10;
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: clamp(4px, 0.8vw, 10px);
+      padding-top: 2px;
+    }
+
+    .nav-btn {
+      height: clamp(42px, 6.8vh, 58px);
+      border-radius: 12px;
+      background: linear-gradient(180deg, rgba(28, 48, 106, 0.88) 0%, rgba(11, 20, 48, 0.95) 100%);
+      border: 1.5px solid rgba(154, 202, 255, 0.45);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: clamp(10px, 1.45vh, 13px);
+      font-weight: 700;
+      padding: 2px 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-btn.active {
+      border-color: var(--gold);
+      box-shadow: 0 0 14px rgba(245, 211, 126, 0.35), inset 0 0 12px rgba(245, 211, 126, 0.18);
+      color: var(--gold);
+    }
+
+    .nav-icon {
+      font-size: clamp(14px, 2.2vh, 20px);
+      line-height: 1;
+    }
+
+    /* モーダル（カード選択 / 拡大鑑賞 / サブ画面プレビュー） */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(4, 8, 20, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: min(680px, 92vw);
+      max-height: 84dvh;
+      overflow-y: auto;
+      border-radius: 16px;
+      background: #0e1a3d;
+      border: 1.5px solid var(--gold-dim);
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      padding-bottom: 8px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .close-btn {
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 8px;
+      padding: 4px 10px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .card-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .pick-item {
+      border-radius: 10px;
+      padding: 8px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(154, 202, 255, 0.35);
+      cursor: pointer;
+      text-align: center;
+      font-size: 12px;
+    }
+
+    .pick-item:hover {
+      border-color: var(--gold);
+      background: rgba(245, 211, 126, 0.12);
+    }
+
+    .pick-item img {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      background: rgba(0,0,0,0.35);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: clamp(60px, 11vh, 84px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      background: rgba(10, 18, 44, 0.94);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    /* 縦画面で開かれた際の案内（横画面推奨） */
+    @media (orientation: portrait) {
+      .showcase-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        max-height: none;
+      }
+      .bottom-nav {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="appViewport" class="app-viewport">
+    <!-- 上部バー -->
+    <header class="top-area">
+      <div class="top-row">
+        <div class="status-group">
+          <div class="pill" title="スタミナ1">⚡ <span id="stamina1Text">5/5 (MAX)</span></div>
+          <div class="pill" title="スタミナ2">🔮 <span id="stamina2Text">5/5 (MAX)</span></div>
+          <button class="pill pill-gold" id="addGemBtn" title="ジェム補充（テスト用+500）">
+            💎 <span id="gemText">4800</span> <span class="plus-badge">+</span>
+          </button>
+        </div>
+
+        <div class="system-group">
+          <button class="pill" id="achievementBtn">🏆 実績</button>
+          <button class="pill" id="appendBtn">📝 追記</button>
+          <button class="pill" id="importBtn">📂 読込</button>
+          <button class="pill" id="exportBtn">💾 保存</button>
+          <button class="pill" id="audioBtn" title="BGM/SE切替">🔊</button>
+        </div>
+      </div>
+
+      <div class="top-row">
+        <div class="sub-group">
+          <div class="title-banner">👑 <span id="titleBadge">駆け出しの収集家</span></div>
+          <div class="title-banner">✦ <span id="observerBadge">深淵の観測者 (0枚)</span></div>
+          <div class="title-banner">🏛️ マイベスト展示棚（左端＝【推しカード】顔連動 / 1秒長押しで拡大鑑賞）</div>
+        </div>
+
+        <div class="sub-group">
+          <button class="pill pill-gold" id="dailyBtn">
+            📅 デイリー(+500💎) <span class="badge-alert" id="dailyBadge">!</span>
+          </button>
+          <button class="pill pill-gold" id="expeditionBtn">🧰 宝箱探索に出発！ &gt;</button>
+          <button class="pill" id="shelfBgBtn">🖼️ 棚背景：<span id="shelfBgName">標準・幻想アーカイブ</span></button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 中央：5枠の展示棚 -->
+    <main class="stage-area">
+      <section class="showcase-grid" id="showcaseGrid" aria-label="カード展示棚"></section>
+    </main>
+
+    <!-- 下部：7タブナビゲーション -->
+    <nav class="bottom-nav" aria-label="メインメニュー">
+      <button class="nav-btn active" data-tab="showcase"><span class="nav-icon">🏛️</span><span>展示室</span></button>
+      <button class="nav-btn" data-tab="gacha"><span class="nav-icon">🔮</span><span>10連ガチャ</span></button>
+      <button class="nav-btn" data-tab="shop"><span class="nav-icon">🛍️</span><span>ショップ</span></button>
+      <button class="nav-btn" data-tab="album"><span class="nav-icon">📖</span><span>図鑑・編集</span></button>
+      <button class="nav-btn" data-tab="minigame"><span class="nav-icon">🎮</span><span>ミニゲーム</span></button>
+      <button class="nav-btn" data-tab="theater"><span class="nav-icon">🩷</span><span>推し活劇場</span></button>
+      <button class="nav-btn" data-tab="profile"><span class="nav-icon">👤</span><span>プロフ・設定</span></button>
+    </nav>
+  </div>
+
+  <!-- モーダル -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-box" id="modalBox">
+      <div class="modal-header">
+        <div class="modal-title" id="modalTitle">タイトル</div>
+        <button class="close-btn" id="modalCloseBtn">閉じる</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- ファイル読込用（非表示） -->
+  <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none;" />
+
+  <!-- 通知トースト -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /**
+     * 【素材URL設定エリア】
+     * GitHubでURL化した画像やBGMのURLをここに入れると、画面や音声に反映されます。
+     * 空文字("")の場合は内蔵のフォールバック表示/無音安全動作になります。
+     */
+    const ASSET_CONFIG = {
+      homeBgUrl: "",
+      shelfAltBgUrl: "",
+      bgmUrl: "",
+      cards: [
+        {
+          id: "card_001",
+          name: "騎士団長サキ：セイクリッド・スラッシュ！",
+          rarity: "UR",
+          image: "", // ここにGitHub PNG URLを設定可能
+          note: "前衛の要。推し枠に設定可能。"
+        },
+        {
+          id: "card_002",
+          name: "はぴ：水中装備仕様",
+          rarity: "R",
+          image: "",
+          note: "連撃が得意な調査隊メンバー。"
+        },
+        {
+          id: "card_003",
+          name: "はむ：水中装備仕様",
+          rarity: "R",
+          image: "",
+          note: "毒＆弱体で相手を削る。"
+        },
+        {
+          id: "card_004",
+          name: "あーこ：水中装備仕様",
+          rarity: "R",
+          image: "",
+          note: "全体攻撃＆脆弱付与。"
+        },
+        {
+          id: "card_005",
+          name: "副団長たく：ファイヤートルネード！",
+          rarity: "SSR",
+          image: "",
+          note: "回復・ドロー・AP加速をこなす。"
+        }
+      ]
+    };
+
+    const STORAGE_KEY = "FANTASY_ARCHIVE_SAVE_V1";
+
+    function createInitialState() {
+      return {
+        meta: {
+          schemaVersion: 1,
+          updatedAt: new Date().toISOString()
+        },
+        resources: {
+          stamina1: 5,
+          stamina1Max: 5,
+          stamina2: 5,
+          stamina2Max: 5,
+          gems: 4800,
+          audioEnabled: false
+        },
+        flags: {
+          title: "駆け出しの収集家",
+          dailyClaimed: false,
+          shelfTheme: "standard", // "standard" | "alt"
+          activeTab: "showcase"
+        },
+        // 展示棚5枠（index 0 が「推しカード枠」）
+        showcase: [null, null, null, null, null],
+        // 所持/登録カード一覧（全件をセーブJSONに含める）
+        cards: JSON.parse(JSON.stringify(ASSET_CONFIG.cards))
+      };
+    }
+
+    let state = loadState();
+    const bgmAudio = new Audio();
+    bgmAudio.loop = true;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createInitialState();
+        const parsed = JSON.parse(raw);
+        const base = createInitialState();
+        return {
+          ...base,
+          ...parsed,
+          meta: { ...base.meta, ...(parsed.meta || {}) },
+          resources: { ...base.resources, ...(parsed.resources || {}) },
+          flags: { ...base.flags, ...(parsed.flags || {}) },
+          showcase: Array.isArray(parsed.showcase) && parsed.showcase.length === 5
+            ? parsed.showcase
+            : base.showcase,
+          cards: Array.isArray(parsed.cards) && parsed.cards.length > 0
+            ? parsed.cards
+            : base.cards
+        };
+      } catch (e) {
+        console.warn("セーブ読込失敗。初期状態で起動します。", e);
+        return createInitialState();
+      }
+    }
+
+    function persistLocal() {
+      state.meta.updatedAt = new Date().toISOString();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn("localStorage保存エラー", e);
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function applyBackgrounds() {
+      const vp = document.getElementById("appViewport");
+      const isAlt = state.flags.shelfTheme === "alt";
+      vp.classList.toggle("shelf-alt", isAlt);
+      const customBg = isAlt ? ASSET_CONFIG.shelfAltBgUrl : ASSET_CONFIG.homeBgUrl;
+      if (customBg) {
+        vp.style.backgroundImage = `url("${customBg}")`;
+      } else {
+        vp.style.backgroundImage = "";
+      }
+      document.getElementById("shelfBgName").textContent = isAlt
+        ? "紫水晶・星界回廊"
+        : "標準・幻想アーカイブ";
+    }
+
+    function applyAudio() {
+      const btn = document.getElementById("audioBtn");
+      btn.textContent = state.resources.audioEnabled ? "🔊" : "🔇";
+      if (ASSET_CONFIG.bgmUrl) {
+        if (bgmAudio.src !== ASSET_CONFIG.bgmUrl) {
+          bgmAudio.src = ASSET_CONFIG.bgmUrl;
+        }
+        if (state.resources.audioEnabled) {
+          bgmAudio.play().catch(() => {});
+        } else {
+          bgmAudio.pause();
+        }
+      }
+    }
+
+    function getCardById(id) {
+      return state.cards.find(c => c.id === id) || null;
+    }
+
+    function renderAll() {
+      applyBackgrounds();
+      applyAudio();
+
+      document.getElementById("stamina1Text").textContent =
+        `${state.resources.stamina1}/${state.resources.stamina1Max}${state.resources.stamina1 >= state.resources.stamina1Max ? " (MAX)" : ""}`;
+      document.getElementById("stamina2Text").textContent =
+        `${state.resources.stamina2}/${state.resources.stamina2Max}${state.resources.stamina2 >= state.resources.stamina2Max ? " (MAX)" : ""}`;
+      document.getElementById("gemText").textContent = state.resources.gems;
+      document.getElementById("titleBadge").textContent = state.flags.title;
+      document.getElementById("observerBadge").textContent = `深淵の観測者 (${state.cards.length}枚)`;
+
+      const dailyBadge = document.getElementById("dailyBadge");
+      dailyBadge.style.display = state.flags.dailyClaimed ? "none" : "inline-block";
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === state.flags.activeTab);
+      });
+
+      renderShowcase();
+      persistLocal();
+    }
+
+    function renderShowcase() {
+      const grid = document.getElementById("showcaseGrid");
+      grid.innerHTML = "";
+
+      state.showcase.forEach((cardId, idx) => {
+        const slot = document.createElement("div");
+        slot.className = `pedestal-card ${idx === 0 ? "oshi" : ""}`;
+        const card = cardId ? getCardById(cardId) : null;
+
+        if (card) {
+          if (card.image) {
+            const img = document.createElement("img");
+            img.className = "card-art";
+            img.src = card.image;
+            img.alt = card.name;
+            slot.appendChild(img);
+          }
+          const label = document.createElement("div");
+          label.className = "card-overlay-label";
+          label.textContent = `${idx === 0 ? "🩷推し：" : ""}[${card.rarity}] ${card.name}`;
+          slot.appendChild(label);
+        } else {
+          const empty = document.createElement("div");
+          empty.className = "empty-slot";
+          empty.innerHTML = `
+            <span class="plus-big">+</span>
+            <span>${idx === 0 ? "🩷 推しカード枠" : `展示枠 ${idx + 1}`}</span>
+          `;
+          slot.appendChild(empty);
+        }
+
+        // 1秒長押しで拡大鑑賞、短押しでカード選択
+        let longPressTimer = null;
+        let triggeredLongPress = false;
+
+        const startPress = () => {
+          triggeredLongPress = false;
+          longPressTimer = setTimeout(() => {
+            triggeredLongPress = true;
+            if (card) {
+              openInspectModal(card, idx);
+            } else {
+              openCardPickerModal(idx);
+            }
+          }, 1000);
+        };
+
+        const cancelPress = () => {
+          clearTimeout(longPressTimer);
+        };
+
+        slot.addEventListener("pointerdown", startPress);
+        slot.addEventListener("pointerup", () => {
+          cancelPress();
+          if (!triggeredLongPress) {
+            openCardPickerModal(idx);
+          }
+        });
+        slot.addEventListener("pointerleave", cancelPress);
+        slot.addEventListener("pointercancel", cancelPress);
+
+        grid.appendChild(slot);
+      });
+    }
+
+    function openModal(title, bodyHtml) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalBody").innerHTML = bodyHtml;
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.remove("open");
+    }
+
+    function openCardPickerModal(slotIndex) {
+      const slotLabel = slotIndex === 0 ? "🩷 推しカード枠" : `展示枠 ${slotIndex + 1}`;
+      const cardsHtml = state.cards.map(c => `
+        <div class="pick-item" data-pick-id="${c.id}">
+          ${c.image ? `<img src="${c.image}" alt="${c.name}">` : `<div style="height:110px;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.3);border-radius:6px;margin-bottom:6px;">[${c.rarity}]</div>`}
+          <div style="font-weight:700;">${c.name}</div>
+        </div>
+      `).join("");
+
+      openModal(`${slotLabel} に設定するカードを選択`, `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <span style="font-size:12px;color:var(--text-sub);">カードを選ぶと展示棚に配置されます。</span>
+          <button class="close-btn" id="clearSlotBtn">枠を空にする</button>
+        </div>
+        <div class="card-picker-grid">${cardsHtml}</div>
+      `);
+
+      document.getElementById("clearSlotBtn").onclick = () => {
+        state.showcase[slotIndex] = null;
+        closeModal();
+        renderAll();
+        showToast(`${slotLabel} を空にしました`);
+      };
+
+      document.querySelectorAll("[data-pick-id]").forEach(el => {
+        el.onclick = () => {
+          state.showcase[slotIndex] = el.dataset.pickId;
+          closeModal();
+          renderAll();
+          showToast(`${slotLabel} を更新しました`);
+        };
+      });
+    }
+
+    function openInspectModal(card, slotIndex) {
+      openModal(`拡大鑑賞：${card.name}`, `
+        <div style="text-align:center;">
+          ${card.image
+            ? `<img src="${card.image}" alt="${card.name}" style="max-height:52dvh;max-width:100%;border-radius:10px;border:1px solid var(--gold-dim);">`
+            : `<div style="padding:48px 16px;border-radius:10px;background:rgba(255,255,255,0.05);">画像URL未設定（レアリティ：${card.rarity}）</div>`
+          }
+          <p style="margin-top:12px;color:var(--text-sub);font-size:13px;">${card.note || ""}</p>
+          <button class="pill pill-gold" style="margin-top:8px;" id="changeFromInspectBtn">この枠のカードを変更</button>
+        </div>
+      `);
+      document.getElementById("changeFromInspectBtn").onclick = () => openCardPickerModal(slotIndex);
+    }
+
+    // JSON 完全保存（エクスポート）
+    function exportSaveJson() {
+      state.meta.updatedAt = new Date().toISOString();
+      const payload = {
+        app: "FantasyArchiveShowcase",
+        version: 1,
+        exportedAt: state.meta.updatedAt,
+        data: state
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+      a.href = url;
+      a.download = `archive-save-${stamp}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`全データ（カード${state.cards.length}枚）をJSON保存しました`);
+    }
+
+    // JSON 読込（インポート）
+    function handleImportFile(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const nextData = parsed.data && typeof parsed.data === "object" ? parsed.data : parsed;
+          const base = createInitialState();
+          state = {
+            ...base,
+            ...nextData,
+            meta: { ...base.meta, ...(nextData.meta || {}) },
+            resources: { ...base.resources, ...(nextData.resources || {}) },
+            flags: { ...base.flags, ...(nextData.flags || {}) },
+            showcase: Array.isArray(nextData.showcase) && nextData.showcase.length === 5
+              ? nextData.showcase
+              : base.showcase,
+            cards: Array.isArray(nextData.cards) ? nextData.cards : base.cards
+          };
+          renderAll();
+          showToast(`JSONを読込完了（カード${state.cards.length}枚）`);
+        } catch (err) {
+          showToast("JSONの形式が正しくありません");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // イベント登録
+    document.getElementById("modalCloseBtn").onclick = closeModal;
+    document.getElementById("modalBackdrop").onclick = (e) => {
+      if (e.target.id === "modalBackdrop") closeModal();
+    };
+
+    document.getElementById("addGemBtn").onclick = () => {
+      state.resources.gems += 500;
+      renderAll();
+      showToast("ジェム +500");
+    };
+
+    document.getElementById("dailyBtn").onclick = () => {
+      if (state.flags.dailyClaimed) {
+        showToast("本日のデイリーは受取済みです");
+        return;
+      }
+      state.flags.dailyClaimed = true;
+      state.resources.gems += 500;
+      renderAll();
+      showToast("デイリー報酬 +500💎 を受け取りました！");
+    };
+
+    document.getElementById("shelfBgBtn").onclick = () => {
+      state.flags.shelfTheme = state.flags.shelfTheme === "standard" ? "alt" : "standard";
+      renderAll();
+      showToast("棚背景を切り替えました");
+    };
+
+    document.getElementById("audioBtn").onclick = () => {
+      state.resources.audioEnabled = !state.resources.audioEnabled;
+      renderAll();
+      showToast(state.resources.audioEnabled ? "サウンド ON" : "サウンド OFF");
+    };
+
+    document.getElementById("exportBtn").onclick = exportSaveJson;
+    document.getElementById("importBtn").onclick = () => document.getElementById("jsonFileInput").click();
+    document.getElementById("jsonFileInput").onchange = (e) => {
+      if (e.target.files[0]) {
+        handleImportFile(e.target.files[0]);
+        e.target.value = "";
+      }
+    };
+
+    document.getElementById("appendBtn").onclick = () => {
+      openModal("カード追記（クイック追加）", `
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <input id="newCardName" type="text" placeholder="カード名（例：にぱりん：水中装備仕様）" style="padding:8px;border-radius:8px;border:1px solid #557;background:#081028;color:#fff;">
+          <select id="newCardRarity" style="padding:8px;border-radius:8px;border:1px solid #557;background:#081028;color:#fff;">
+            <option value="N">N</option>
+            <option value="R">R</option>
+            <option value="SR">SR</option>
+            <option value="SSR" selected>SSR</option>
+            <option value="UR">UR</option>
+          </select>
+          <input id="newCardImg" type="text" placeholder="画像URL（任意：https://...）" style="padding:8px;border-radius:8px;border:1px solid #557;background:#081028;color:#fff;">
+          <button class="pill pill-gold" style="justify-content:center;" id="saveNewCardBtn">追加して保存</button>
+        </div>
+      `);
+      document.getElementById("saveNewCardBtn").onclick = () => {
+        const name = document.getElementById("newCardName").value.trim();
+        const rarity = document.getElementById("newCardRarity").value;
+        const image = document.getElementById("newCardImg").value.trim();
+        if (!name) {
+          showToast("カード名を入力してください");
+          return;
+        }
+        state.cards.push({
+          id: `card_${Date.now()}`,
+          name,
+          rarity,
+          image,
+          note: "追記から登録されたカード"
+        });
+        closeModal();
+        renderAll();
+        showToast(`「${name}」を追加しました`);
+      };
+    };
+
+    document.getElementById("achievementBtn").onclick = () => {
+      openModal("実績一覧", `<p style="font-size:13px;color:var(--text-sub);">現在の登録カード数：${state.cards.length}枚<br>展示配置数：${state.showcase.filter(Boolean).length}/5枠</p>`);
+    };
+
+    document.getElementById("expeditionBtn").onclick = () => {
+      openModal("宝箱探索", `<p style="font-size:13px;color:var(--text-sub);">探索ルート・報酬ルールの詳細仕様を今後ここに組み込みます。</p>`);
+    };
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.onclick = () => {
+        const tab = btn.dataset.tab;
+        state.flags.activeTab = tab;
+        renderAll();
+        if (tab !== "showcase") {
+          openModal(btn.innerText.trim(), `<p style="font-size:13px;color:var(--text-sub);">「${btn.innerText.trim()}」画面の専用ビューを順次実装していきます。現在はホーム（展示室）の土台が稼働中です。</p>`);
+        }
+      };
+    });
+
+    // インラインPWAマニフェスト登録（単一HTMLでもホーム画面追加に対応）
+    const manifestObj = {
+      name: "幻想アーカイブ展示室",
+      short_name: "展示室",
+      start_url: ".",
+      display: "standalone",
+      orientation: "landscape",
+      background_color: "#080d1e",
+      theme_color: "#0b1228"
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+    const manifestLink = document.createElement("link");
+    manifestLink.rel = "manifest";
+    manifestLink.href = URL.createObjectURL(manifestBlob);
+    document.head.appendChild(manifestLink);
+
+    renderAll();
+  </script>
+</body>
+</html>
